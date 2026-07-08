@@ -1,0 +1,339 @@
+/* style.css
+   Romantic Valentine single-page styles
+   Fonts: Great Vibes (title) + Poppins (text)
+*/
+
+/* Color palette */
+:root{
+  --soft-pink: #FFC0CB;
+  --rose-pink: #FF6B9A;
+  --deep-red: #FF4D6D;
+  --white: #FFFFFF;
+  --gold: #FFD700;
+  --glass-bg: rgba(255,255,255,0.08);
+  --glass-border: rgba(255,255,255,0.18);
+  --text: #fff;
+  --shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+/* Reset + base */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, rgba(255,182,193,1) 0%, rgba(255,107,154,0.95) 45%, rgba(255,77,109,1) 100%);
+  color:var(--text);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* gentle fade-in on load */
+.fade-in{animation:pageFade 900ms ease forwards; opacity:0}
+@keyframes pageFade{to{opacity:1}}
+
+/* Canvas covers whole screen */
+#bgCanvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* Centering */
+main#app{
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:1;
+  text-align:center;
+  padding:2rem;
+}
+
+/* center wrapper */
+.center{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1.8rem;
+  transform:translateZ(0); /* GPU hint */
+}
+
+/* Large heart using CSS (two circles + rotated square) */
+.heart{
+  position:relative;
+  width:220px;
+  height:200px;
+  transform:scale(1);
+  transform-origin:center;
+  filter:drop-shadow(0 10px 20px rgba(255,77,109,0.35));
+  transition:transform 300ms ease;
+  z-index:2;
+}
+
+/* create heart shape with :before and :after */
+.heart::before,
+.heart::after{
+  content:"";
+  position:absolute;
+  width:120px;
+  height:120px;
+  background: radial-gradient(circle at 30% 30%, #fff3 0%, transparent 40%), linear-gradient(180deg,var(--rose-pink),var(--deep-red));
+  border-radius:60px 60px 0 0;
+  top:0;
+  left:50px;
+  transform-origin:center;
+  box-shadow: inset 0 -6px 20px rgba(0,0,0,0.06);
+}
+
+/* position the halves */
+.heart::before{left:0; transform:rotate(-45deg)}
+.heart::after{left:100px; transform:rotate(45deg)}
+
+/* beat animation */
+@keyframes beat {
+  0%{transform:scale(1)}
+  12%{transform:scale(1.06)}
+  30%{transform:scale(0.96)}
+  45%{transform:scale(1.02)}
+  60%{transform:scale(0.98)}
+  100%{transform:scale(1)}
+}
+.heart{
+  animation:beat 1.2s ease-in-out infinite;
+}
+
+/* subtle inner glow */
+.heart::before, .heart::after{
+  border:2px solid rgba(255,255,255,0.08);
+  mix-blend-mode:screen;
+  box-shadow:0 12px 40px rgba(255,107,154,0.18), 0 2px 12px rgba(0,0,0,0.15);
+}
+
+/* Button styles: rounded, glow, hover enlarge */
+.btn-glow{
+  appearance:none;
+  border:none;
+  cursor:pointer;
+  padding:0.9rem 1.6rem;
+  font-size:1.05rem;
+  color:#fff;
+  background: linear-gradient(90deg,var(--rose-pink),var(--deep-red));
+  border-radius:999px;
+  box-shadow: 0 8px 30px rgba(255,77,109,0.25), 0 0 18px rgba(255,182,193,0.12) inset;
+  transition:transform 220ms cubic-bezier(.2,.9,.2,1), box-shadow 220ms;
+  outline:none;
+  position:relative;
+  overflow:hidden;
+  z-index:3;
+  border:1px solid rgba(255,255,255,0.12);
+}
+
+/* Glow and enlarge on hover */
+.btn-glow:hover{
+  transform:scale(1.06);
+  box-shadow: 0 14px 50px rgba(255,77,109,0.35), 0 0 30px rgba(255,182,193,0.18);
+}
+
+/* ripple effect element */
+.btn-glow .ripple{
+  position:absolute;
+  border-radius:50%;
+  transform:scale(0);
+  background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.06) 40%, transparent 60%);
+  pointer-events:none;
+  animation:ripple 700ms ease-out;
+}
+@keyframes ripple{to{transform:scale(6); opacity:0}}
+
+/* overlay darken */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0);
+  z-index:0; /* was 5; lowered to avoid accidentally blocking the button */
+  transition:background 300ms ease, z-index 0s linear 0s;
+  pointer-events:none;
+}
+
+/* Modal (glassmorphism) */
+.modal{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:10;
+  pointer-events:none;
+}
+.modal[hidden]{display:none}
+
+.modal-content{
+  width:clamp(320px, 76vw, 840px);
+  max-width:calc(100% - 40px);
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+  border-radius:18px;
+  border:1px solid var(--glass-border);
+  padding:2rem;
+  box-shadow: var(--shadow), 0 8px 40px rgba(255,77,109,0.06);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  transform-origin:center;
+  opacity:0;
+  transform:translateY(10px) scale(0.96);
+  transition:opacity 350ms ease, transform 350ms cubic-bezier(.2,.9,.2,1);
+  pointer-events:auto;
+  position:relative;
+  overflow:visible;
+}
+
+/* When modal open, animate in */
+.modal.open .modal-content{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+
+/* modal title uses Great Vibes font */
+.modal-title{
+  margin:0 0 0.6rem 0;
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(36px, 6vw, 56px);
+  color:var(--white);
+  text-shadow: 0 4px 18px rgba(255,77,109,0.28);
+  line-height:1;
+  text-align:center;
+}
+
+/* body layout inside modal */
+.modal-body{
+  display:flex;
+  gap:1.2rem;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+/* Image styling */
+.love-image{
+  width:100%;
+  max-width:350px;
+  border-radius:14px;
+  border:6px solid rgba(255,255,255,0.9);
+  box-shadow: 0 18px 40px rgba(255,77,109,0.12);
+  animation: floatY 6s ease-in-out infinite;
+  object-fit:cover;
+}
+
+/* floating image */
+@keyframes floatY{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+  100%{transform:translateY(0)}
+}
+
+/* message box */
+.modal-message{
+  max-width:520px;
+  color: #fff;
+  font-size:1rem;
+  line-height:1.6;
+  font-weight:300;
+  text-align:left;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  padding:1rem 1.1rem;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.04);
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Preformatted message preserves line breaks */
+.modal-message pre{
+    font-family: 'Dancing Script';
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.8;
+    color: white;
+}
+
+/* close button */
+.close-btn{
+  position:absolute;
+  right:16px;
+  top:14px;
+  background:transparent;
+  color:var(--white);
+  border:none;
+  padding:8px 12px;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:600;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  transition:transform 200ms ease, background 200ms;
+  backdrop-filter: blur(6px);
+}
+.close-btn:hover{transform:scale(1.04); background:rgba(255,255,255,0.02)}
+
+/* Decorative sparkles around modal - using pseudo element */
+.modal.open .modal-content::after{
+  content:'';
+  position:absolute;
+  inset:-40%;
+  background: radial-gradient(circle at 10% 20%, rgba(255,215,0,0.08), transparent 2%),
+              radial-gradient(circle at 80% 40%, rgba(255,255,255,0.03), transparent 2%),
+              radial-gradient(circle at 60% 80%, rgba(255,215,0,0.04), transparent 2%);
+  pointer-events:none;
+  mix-blend-mode:screen;
+  animation:glowPulse 4s ease-in-out infinite;
+  z-index:-1;
+}
+
+/* sparkle pulse */
+@keyframes glowPulse{
+  0%{opacity:0.7; transform:scale(0.98)}
+  50%{opacity:1; transform:scale(1.02)}
+  100%{opacity:0.7; transform:scale(0.98)}
+}
+
+/* Floating hearts (created by JS) */
+.float-heart{
+  position:fixed;
+  width:18px;
+  height:18px;
+  pointer-events:none;
+  transform:translate(-50%,-50%) rotate(0deg);
+  z-index:4;
+  will-change:transform,opacity;
+  filter:drop-shadow(0 6px 10px rgba(255,77,109,0.18));
+}
+
+/* small heart shape using :before/:after for each floating heart */
+.float-heart::before, .float-heart::after{
+  content:"";
+  position:absolute;
+  width:12px;
+  height:12px;
+  background: linear-gradient(180deg,var(--rose-pink),var(--deep-red));
+  border-radius:50%;
+  top:0;
+  left:3px;
+}
+.float-heart::before{left:0}
+.float-heart::after{left:6px}
+
+/* Responsive */
+@media (max-width:640px){
+  .modal-body{flex-direction:column}
+  .heart{width:160px;height:140px}
+  .btn-glow{font-size:0.95rem; padding:0.75rem 1.2rem}
+}
+
+/* Accessibility focus */
+.btn-glow:focus{box-shadow:0 0 0 4px rgba(255,182,193,0.18)}
+
+/* small helper */
+.hidden{display:none}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine Love</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Fullscreen canvases and floating DOM hearts are used for effects -->
+  <canvas id="bgCanvas"></canvas>
+
+  <main id="app" class="fade-in">
+    <div class="center">
+      <!-- Large animated heart -->
+      <div id="bigHeart" class="heart" aria-hidden="true">
+        <!-- particle emitter will use canvas; heart shape is pure CSS -->
+      </div>
+
+      <!-- Elegant button -->
+      <button id="openBtn" class="btn-glow" aria-haspopup="dialog" aria-controls="loveModal">
+        💖 Click vào đây 💖
+      </button>
+    </div>
+  </main>
+
+  <!-- Dark overlay for click effect & modal blur -->
+  <div id="overlay" class="overlay"></div>
+
+  <!-- Glassmorphism modal -->
+  <div id="loveModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage" hidden>
+    <div class="modal-content">
+      <button id="closeBtn" class="close-btn" aria-label="Close modal">❤️ Đóng</button>
+
+      <h1 id="modalTitle" class="modal-title">Gửi em ❤️</h1>
+
+      <div class="modal-body">
+        <img src="images/images-love.jpg" alt="Love" id="modalImage" class="love-image">
+
+        <!-- Editable message: replace the inner HTML with your own text later -->
+        <div id="modalMessage" class="modal-message">
+          <pre>
+ĐỊT CON MẸ MÀY ❤️
+          </pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>
